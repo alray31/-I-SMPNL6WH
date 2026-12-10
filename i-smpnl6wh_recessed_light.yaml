@@ -20,7 +20,7 @@
 substitutions:
   # Defaults - override them in your own YAML
   name: i-smpnl6wh
-  friendly_name: "illume I-SMPNL6WH"
+  friendly_name: "illume I-SMPNL6WH"   # also the name of the light
 
 esphome:
   name: ${name}
@@ -29,7 +29,7 @@ esphome:
   name_add_mac_suffix: false
   project:
     name: alray31.i-smpnl6wh
-    version: "2.0.0"
+    version: "2.1.0"
 
 # Lets the ESPHome dashboard "adopt" the light and generate a small
 # YAML that points to this package.
@@ -56,11 +56,14 @@ api:
 ota:
   - platform: esphome
     id: ota_esphome
+    # Encryption reuses the api: key from YOUR yaml, so no separate
+    # OTA password is needed.
+    encryption:
 
 wifi:
   power_save_mode: none
   ap:
-    ssid: "I-SMPNL6WH-fallback"
+    ssid: "${name}-fallback"   # password comes from YOUR yaml
 
 text_sensor:
   - platform: libretiny
@@ -108,7 +111,7 @@ output:
 light:
   - platform: rgbww
     id: light_rgbww
-    name: "illume I-SMPNL6WH"
+    name: None   # the light takes the device friendly_name
     icon: "mdi:light-recessed"
     default_transition_length: 1s
     color_interlock: true

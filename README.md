@@ -92,7 +92,7 @@ Your YAML pulls the device package directly from GitHub as an ESPHome [remote pa
 ```yaml
 substitutions:
   name: i-smpnl6wh                   # hostname (lowercase, digits, dashes)
-  friendly_name: "illume I-SMPNL6WH" # name shown in Home Assistant
+  friendly_name: "illume I-SMPNL6WH" # device and light name in Home Assistant
 
 packages:
   i_smpnl6wh:
@@ -109,10 +109,6 @@ api:
   encryption:
     key: !secret api_encryption_key
 
-ota:
-  - id: !extend ota_esphome
-    password: !secret ota_password
-
 wifi:
   ssid: !secret wifi_ssid
   password: !secret wifi_password
@@ -122,20 +118,26 @@ wifi:
 
 > **Note:** Secrets (`!secret`) must stay in your own YAML. ESPHome cannot resolve secrets that are inside a remote package.
 
-If you have several lights, use one small YAML per light with a different `name` / `friendly_name`.
+If you have several lights, use one small YAML per light: copy the same file and change **only** `name` and `friendly_name`. Everything else follows from them:
+
+- the light entity takes the `friendly_name` (the light has no name of its own),
+- the fallback hotspot is named `<name>-fallback`,
+- OTA updates are encrypted with the API key, so there is no OTA password,
+- the secrets (`wifi_ssid`, `wifi_password`, `ap_password`, `api_encryption_key`) can be the same for all your lights.
 
 ### Customizing
 
 Anything defined in your YAML is merged on top of the package, so you can still add or override components (for example a different `logger` level, extra sensors, or a different `restore_mode`) without forking the repository. To lock your lights to a specific version instead of following the latest changes, replace `ref: main` with a tag or commit hash.
 
-The light has an `id`, so you can rename it or change its behavior from your own YAML with `!extend`, for example:
+The light has an `id`, so you can change its behavior from your own YAML with `!extend`, for example:
 
 ```yaml
 light:
   - id: !extend light_rgbww
-    name: "Kitchen"
     restore_mode: RESTORE_DEFAULT_ON
 ```
+
+To drop a component of the package, use `!remove`, for example `web_server: !remove`.
 
 > Renaming an entity creates a new entity in Home Assistant (the old one becomes unavailable and can be deleted).
 
@@ -152,7 +154,7 @@ Because the device package is fetched from GitHub at every compile (`refresh: 0s
 
 No need to copy or download a new YAML file.
 
-> **Upgrading from the old single-file YAML:** replace the content of your device YAML with [`i-smpnl6wh_recessed_light-minimal.yaml`](i-smpnl6wh_recessed_light-minimal.yaml), keep the same `name`, add `api_encryption_key` and `ota_password` to your `secrets.yaml`, and do one wireless install (the old OTA had an empty password). The API now uses an encryption key instead of the old empty password, so Home Assistant will ask for that key once after the update.
+> **Upgrading from the old single-file YAML:** replace the content of your device YAML with [`i-smpnl6wh_recessed_light-minimal.yaml`](i-smpnl6wh_recessed_light-minimal.yaml), keep the same `name`, add `api_encryption_key` to your `secrets.yaml`, and do one wireless install. OTA updates are now encrypted with the API key. The API now uses an encryption key instead of the old empty password, so Home Assistant will ask for that key once after the update.
 
 
 ## Ressources:
