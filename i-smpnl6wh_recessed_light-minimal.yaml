@@ -7,11 +7,16 @@
 # light, effects...) comes from the package on GitHub and is
 # downloaded again at every compile, so your light gets the
 # latest version of the firmware each time you click "Install".
+#
+# For several lights, copy this file once per light and change
+# only "name" and "friendly_name": the fallback hotspot is named
+# "<name>-fallback" and the light takes the friendly_name.
+# The secrets can be shared by all your lights.
 # ============================================================
 
 substitutions:
   name: i-smpnl6wh                   # hostname (lowercase, digits, dashes)
-  friendly_name: "illume I-SMPNL6WH" # name shown in Home Assistant
+  friendly_name: "illume I-SMPNL6WH" # device and light name in Home Assistant
 
 packages:
   i_smpnl6wh:
@@ -27,10 +32,6 @@ esphome:
 api:
   encryption:
     key: !secret api_encryption_key
-
-ota:
-  - id: !extend ota_esphome
-    password: !secret ota_password
 
 wifi:
   ssid: !secret wifi_ssid
