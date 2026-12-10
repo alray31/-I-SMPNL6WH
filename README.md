@@ -85,7 +85,7 @@ The firmware is split in two files:
 | File | Role |
 |------|------|
 | [`i-smpnl6wh_recessed_light.yaml`](i-smpnl6wh_recessed_light.yaml) | **Device package**: PWM outputs, RGBWW light, effects. Maintained in this repository. **Do not copy it.** |
-| [`i-smpnl6wh_recessed_light-minimal.yaml`](i-smpnl6wh_recessed_light-minimal.yaml) | **Your configuration**: device name, WiFi and API/OTA credentials. Copy this one into your ESPHome folder. |
+| [`i-smpnl6wh_recessed_light-minimal.yaml`](i-smpnl6wh_recessed_light-minimal.yaml) | **Your configuration**: device name, WiFi and API key. Copy this one into your ESPHome folder. |
 
 Your YAML pulls the device package directly from GitHub as an ESPHome [remote package](https://esphome.io/components/packages.html#remote-git-packages):
 
@@ -100,10 +100,6 @@ packages:
     ref: main
     files: [i-smpnl6wh_recessed_light.yaml]
     refresh: 0s   # always fetch the latest version when compiling
-
-esphome:
-  name: ${name}
-  friendly_name: ${friendly_name}
 
 api:
   encryption:
@@ -125,6 +121,26 @@ If you have several lights, use one small YAML per light: copy the same file and
 - OTA updates are encrypted with the API key, so there is no OTA password,
 - the secrets (`wifi_ssid`, `wifi_password`, `ap_password`, `api_encryption_key`) can be the same for all your lights.
 
+For example, with two lights the files differ only by their first lines:
+
+```yaml
+# office-light-1.yaml
+substitutions:
+  name: office-light-1
+  friendly_name: "Office light 1"
+# ...rest identical to the minimal YAML
+```
+
+```yaml
+# office-light-2.yaml
+substitutions:
+  name: office-light-2
+  friendly_name: "Office light 2"
+# ...rest identical to the minimal YAML
+```
+
+This gives the devices `office-light-1` / `office-light-2`, the lights "Office light 1" / "Office light 2" in Home Assistant, and the fallback hotspots `office-light-1-fallback` / `office-light-2-fallback`.
+
 ### Customizing
 
 Anything defined in your YAML is merged on top of the package, so you can still add or override components (for example a different `logger` level, extra sensors, or a different `restore_mode`) without forking the repository. To lock your lights to a specific version instead of following the latest changes, replace `ref: main` with a tag or commit hash.
@@ -137,7 +153,7 @@ light:
     restore_mode: RESTORE_DEFAULT_ON
 ```
 
-To drop a component of the package, use `!remove`, for example `web_server: !remove`.
+The package does not enable the web page of the light. To get it, add `web_server:` to your own YAML. To drop a component of the package, use `!remove`, for example `captive_portal: !remove`.
 
 > Renaming an entity creates a new entity in Home Assistant (the old one becomes unavailable and can be deleted).
 
@@ -154,7 +170,12 @@ Because the device package is fetched from GitHub at every compile (`refresh: 0s
 
 No need to copy or download a new YAML file.
 
-> **Upgrading from the old single-file YAML:** replace the content of your device YAML with [`i-smpnl6wh_recessed_light-minimal.yaml`](i-smpnl6wh_recessed_light-minimal.yaml), keep the same `name`, add `api_encryption_key` to your `secrets.yaml`, and do one wireless install. OTA updates are now encrypted with the API key. The API now uses an encryption key instead of the old empty password, so Home Assistant will ask for that key once after the update.
+> **Upgrading from the old single-file YAML:** replace the content of your device YAML with [`i-smpnl6wh_recessed_light-minimal.yaml`](i-smpnl6wh_recessed_light-minimal.yaml), then:
+> - keep the same `name` (hostname),
+> - set `friendly_name` to the old name of your light (for example `"Office light 1"`), so Home Assistant keeps the same light entity,
+> - add `api_encryption_key` to your `secrets.yaml` if your old YAML used an empty API password (Home Assistant will then ask for that key once),
+> - remove your old `ota:` block: OTA updates are now encrypted with the API key,
+> - do one wireless install.
 
 
 ## Ressources:
