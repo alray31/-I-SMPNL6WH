@@ -153,7 +153,7 @@ light:
     restore_mode: RESTORE_DEFAULT_ON
 ```
 
-To drop a component of the package, use `!remove`, for example `web_server: !remove`.
+The package does not enable the web page of the light. To get it, add `web_server:` to your own YAML. To drop a component of the package, use `!remove`, for example `captive_portal: !remove`.
 
 > Renaming an entity creates a new entity in Home Assistant (the old one becomes unavailable and can be deleted).
 
