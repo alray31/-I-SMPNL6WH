@@ -1,0 +1,39 @@
+# ============================================================
+# illume I-SMPNL6WH recessed light - minimal user configuration
+# https://github.com/alray31/-I-SMPNL6WH
+# ============================================================
+# Copy this file into your ESPHome configuration folder and
+# adjust the values below. Everything else (PWM outputs, RGBWW
+# light, effects...) comes from the package on GitHub and is
+# downloaded again at every compile, so your light gets the
+# latest version of the firmware each time you click "Install".
+# ============================================================
+
+substitutions:
+  name: i-smpnl6wh                   # hostname (lowercase, digits, dashes)
+  friendly_name: "illume I-SMPNL6WH" # name shown in Home Assistant
+
+packages:
+  i_smpnl6wh:
+    url: https://github.com/alray31/-I-SMPNL6WH
+    ref: main
+    files: [i-smpnl6wh_recessed_light.yaml]
+    refresh: 0s   # always fetch the latest version when compiling
+
+esphome:
+  name: ${name}
+  friendly_name: ${friendly_name}
+
+api:
+  encryption:
+    key: !secret api_encryption_key
+
+ota:
+  - id: !extend ota_esphome
+    password: !secret ota_password
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  ap:
+    password: !secret ap_password

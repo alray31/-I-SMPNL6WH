@@ -58,7 +58,7 @@ USB TTL/UART Dongle                   WB2L module
 
 
 ## Flashing instructions:
-* Using ESPHome and the provided yaml file in this repo, crate a UF2 firmware to be flashed on the module (In ESPHome, create a new device, edit it with the provided yaml making sure to edit to required info (e.g wifi related info), select "install" then "manual download" then UF2 file for Itchiptool. Download this file, it will be required by Itchiptool)
+* Using ESPHome and the [minimal yaml](i-smpnl6wh_recessed_light-minimal.yaml) from this repo (see [ESPHome configuration](#esphome-configuration) below), create a UF2 firmware to be flashed on the module (In ESPHome, create a new device, replace its content with the minimal yaml and adjust the name and secrets, select "install" then "manual download" then UF2 file for Itchiptool. Download this file, it will be required by Itchiptool)
 * Launch Itchiptool
 * Connect the USB TTL-UART dongle to the probes pens and next to the computer. If using the RST/CEN method, do not it to anything yet, leave the other end of the wire free
 * Optional - recommended: Do a dump of the orignal firmware from the module if you want to restore it later. The dump is made using the same procudre as flashing but with selecting "read flash" instead of "write flash" in itchiptool
@@ -76,6 +76,83 @@ USB TTL/UART Dongle                   WB2L module
 * Reconnect the light to its AC-DC power supply
 * Wait for the light to boot and connect to wifi (take about 2 minutes). The light will stays off by default since restore_mode is set to RESTORE_DEFAULT_OFF. You can change this if wanted in your yaml.
 * Subsequent flash/ota can now be done OTA using esphome builder
+
+
+## ESPHome configuration:
+
+The firmware is split in two files:
+
+| File | Role |
+|------|------|
+| [`i-smpnl6wh_recessed_light.yaml`](i-smpnl6wh_recessed_light.yaml) | **Device package**: PWM outputs, RGBWW light, effects. Maintained in this repository. **Do not copy it.** |
+| [`i-smpnl6wh_recessed_light-minimal.yaml`](i-smpnl6wh_recessed_light-minimal.yaml) | **Your configuration**: device name, WiFi and API/OTA credentials. Copy this one into your ESPHome folder. |
+
+Your YAML pulls the device package directly from GitHub as an ESPHome [remote package](https://esphome.io/components/packages.html#remote-git-packages):
+
+```yaml
+substitutions:
+  name: i-smpnl6wh                   # hostname (lowercase, digits, dashes)
+  friendly_name: "illume I-SMPNL6WH" # name shown in Home Assistant
+
+packages:
+  i_smpnl6wh:
+    url: https://github.com/alray31/-I-SMPNL6WH
+    ref: main
+    files: [i-smpnl6wh_recessed_light.yaml]
+    refresh: 0s   # always fetch the latest version when compiling
+
+esphome:
+  name: ${name}
+  friendly_name: ${friendly_name}
+
+api:
+  encryption:
+    key: !secret api_encryption_key
+
+ota:
+  - id: !extend ota_esphome
+    password: !secret ota_password
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  ap:
+    password: !secret ap_password
+```
+
+> **Note:** Secrets (`!secret`) must stay in your own YAML. ESPHome cannot resolve secrets that are inside a remote package.
+
+If you have several lights, use one small YAML per light with a different `name` / `friendly_name`.
+
+### Customizing
+
+Anything defined in your YAML is merged on top of the package, so you can still add or override components (for example a different `logger` level, extra sensors, or a different `restore_mode`) without forking the repository. To lock your lights to a specific version instead of following the latest changes, replace `ref: main` with a tag or commit hash.
+
+The light has an `id`, so you can rename it or change its behavior from your own YAML with `!extend`, for example:
+
+```yaml
+light:
+  - id: !extend light_rgbww
+    name: "Kitchen"
+    restore_mode: RESTORE_DEFAULT_ON
+```
+
+> Renaming an entity creates a new entity in Home Assistant (the old one becomes unavailable and can be deleted).
+
+### ESPHome dashboard adoption
+
+The package declares `dashboard_import`, so a light flashed with this firmware and detected on the network can be **adopted** from the ESPHome dashboard: it will generate a small YAML that points to this package automatically.
+
+## Updating the firmware:
+
+Because the device package is fetched from GitHub at every compile (`refresh: 0s`), any change pushed to this repository reaches your light the next time you update it:
+
+1. In the ESPHome dashboard (or the ESPHome add-on in Home Assistant), click **Install** then **Wirelessly** on your light (or **Update** / **Update All**).
+2. ESPHome downloads the latest `i-smpnl6wh_recessed_light.yaml` from this repository, compiles it with your own settings and flashes it over the air.
+
+No need to copy or download a new YAML file.
+
+> **Upgrading from the old single-file YAML:** replace the content of your device YAML with [`i-smpnl6wh_recessed_light-minimal.yaml`](i-smpnl6wh_recessed_light-minimal.yaml), keep the same `name`, add `api_encryption_key` and `ota_password` to your `secrets.yaml`, and do one wireless install (the old OTA had an empty password). The API now uses an encryption key instead of the old empty password, so Home Assistant will ask for that key once after the update.
 
 
 ## Ressources:
